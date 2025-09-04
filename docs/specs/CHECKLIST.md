@@ -1,0 +1,280 @@
+# Web Regional Assistant Implementation Checklist
+
+## Phase 1: Update System Prompt ✅ Priority: High
+
+### 1.1 Prepare System Prompt Update
+- [x] ~~Backup current system prompt from `/src/app/api/chat/route.ts` (lines 25-44)~~ (Skipped per user request)
+- [x] Create a constants file for the new system prompt
+- [x] Review new prompt for completeness and accuracy
+- [x] Verify all response guidelines are included
+- [x] Check escalation triggers are properly defined
+
+### 1.2 Implement System Prompt Change
+- [x] Open `/src/app/api/chat/route.ts`
+- [x] Locate the system prompt variable (line 25)
+- [x] Replace with new Web Regional Assistant prompt
+- [x] Verify proper string formatting and escaping
+- [x] Test that the file compiles without errors
+
+### 1.3 Validate System Prompt Integration
+- [x] Run `pnpm run type-check` to verify TypeScript compilation
+- [x] Run `pnpm run dev` to start development server
+- [x] Test basic chat functionality
+- [x] Verify new prompt behavior in responses
+- [x] Check that existing tools still work
+
+## Phase 2: Add SOP Management Features
+
+### 2.1 Database Schema Updates
+- [ ] Create migration file: `002_add_sop_metadata.sql`
+- [ ] Add `sop_metadata` table with fields:
+  - [ ] `id` (primary key)
+  - [ ] `document_id` (foreign key)
+  - [ ] `version` (string)
+  - [ ] `category` (string)
+  - [ ] `region` (string)
+  - [ ] `effective_date` (timestamp)
+  - [ ] `expiry_date` (timestamp, nullable)
+- [ ] Add `sop_references` table for tracking citations
+- [ ] Add `escalations` table for escalation logging
+- [ ] Add `procedure_times` table for time estimates
+- [ ] Run migration against database
+
+### 2.2 Enhance Vector Store Functions
+- [ ] Open `/src/lib/vector-store.ts`
+- [ ] Add `storeSOP` function with metadata support
+- [ ] Create `getSOP` function for retrieving specific SOPs
+- [ ] Implement `searchSOPs` with category/region filters
+- [ ] Add `getSOPByVersion` for version-specific retrieval
+- [ ] Create `getLatestSOPVersion` function
+- [ ] Add proper TypeScript interfaces for SOP types
+
+### 2.3 Create SOP-Specific Tools
+- [ ] Open `/src/app/api/chat/route.ts`
+- [ ] Add `getSOP` tool definition
+  - [ ] Define input schema with zod
+  - [ ] Implement execute function
+  - [ ] Add error handling
+- [ ] Add `searchSOPs` tool definition
+  - [ ] Define search parameters schema
+  - [ ] Implement filtering logic
+  - [ ] Return formatted results
+- [ ] Add `checkCompliance` tool
+  - [ ] Define compliance check parameters
+  - [ ] Implement validation logic
+  - [ ] Return compliance status
+- [ ] Add `escalateIssue` tool
+  - [ ] Define escalation parameters
+  - [ ] Implement webhook notification
+  - [ ] Log escalation in database
+
+## Phase 3: Enhance UI for Regional Teams
+
+### 3.1 Update Chat Interface Components
+- [ ] Open `/src/components/chat-interface.tsx`
+- [ ] Add SOP citation display component
+  - [ ] Create citation badge with version number
+  - [ ] Add link to full SOP document
+  - [ ] Show effective date
+- [ ] Implement escalation status indicator
+  - [ ] Create status badge component
+  - [ ] Add escalation reason display
+  - [ ] Show escalation timestamp
+- [ ] Add quick action buttons
+  - [ ] "View Related SOPs" button
+  - [ ] "Request Escalation" button
+  - [ ] "Check Compliance" button
+- [ ] Update message rendering for citations
+- [ ] Add regional indicator in header
+
+### 3.2 Enhance File Management UI
+- [ ] Open `/src/app/files/page.tsx`
+- [ ] Add SOP categorization form
+  - [ ] Version number input field
+  - [ ] Category dropdown selector
+  - [ ] Region multi-select
+  - [ ] Effective date picker
+- [ ] Update file list display
+  - [ ] Show SOP version badges
+  - [ ] Display region tags
+  - [ ] Add category labels
+  - [ ] Show expiry status indicator
+- [ ] Create SOP filter sidebar
+  - [ ] Filter by category
+  - [ ] Filter by region
+  - [ ] Filter by status (active/expired)
+- [ ] Add bulk SOP update functionality
+
+### 3.3 Create SOP Dashboard Component
+- [ ] Create `/src/components/sop-dashboard.tsx`
+- [ ] Add metrics display:
+  - [ ] Total SOPs count
+  - [ ] SOPs by category chart
+  - [ ] Recent updates list
+  - [ ] Expiring soon warnings
+- [ ] Implement search functionality
+- [ ] Add export capabilities
+
+## Phase 4: Add Response Tracking
+
+### 4.1 Implement Analytics Collection
+- [ ] Create `/src/lib/analytics.ts`
+- [ ] Add function to log SOP references
+- [ ] Implement escalation tracking
+- [ ] Create procedure time logging
+- [ ] Add response quality metrics
+- [ ] Implement usage statistics collection
+
+### 4.2 Create Analytics API Endpoints
+- [ ] Create `/src/app/api/analytics/route.ts`
+- [ ] Add GET endpoint for metrics retrieval
+- [ ] Add POST endpoint for metric logging
+- [ ] Implement date range filtering
+- [ ] Add aggregation functions
+- [ ] Create export functionality
+
+### 4.3 Build Analytics Dashboard
+- [ ] Create `/src/app/analytics/page.tsx`
+- [ ] Add metrics visualization:
+  - [ ] Most referenced SOPs chart
+  - [ ] Escalation rate graph
+  - [ ] Average response times
+  - [ ] User satisfaction scores
+- [ ] Implement date range selector
+- [ ] Add export to CSV functionality
+- [ ] Create email report scheduler
+
+## Phase 5: Implement Regional Configuration
+
+### 5.1 Environment Configuration
+- [ ] Update `.env.local` with new variables:
+  - [ ] `REGION_CODE=US-WEST` (example)
+  - [ ] `ESCALATION_WEBHOOK=https://...`
+  - [ ] `SOP_UPDATE_FREQUENCY=daily`
+  - [ ] `COMPLIANCE_MODE=strict`
+  - [ ] `PRIMARY_LANGUAGE=en`
+- [ ] Create `.env.example` with all variables
+- [ ] Update documentation for env vars
+- [ ] Add validation for required variables
+
+### 5.2 Create Configuration Module
+- [ ] Create `/src/lib/config.ts`
+- [ ] Add region configuration loader
+- [ ] Implement language settings
+- [ ] Add escalation configuration
+- [ ] Create compliance mode settings
+- [ ] Add feature flags support
+
+### 5.3 Implement Regional Adaptations
+- [ ] Create `/src/lib/regional.ts`
+- [ ] Add region-specific formatting
+- [ ] Implement timezone handling
+- [ ] Add currency formatting
+- [ ] Create date format adaptations
+- [ ] Add language translations support
+
+## Phase 6: Testing & Validation
+
+### 6.1 Unit Testing
+- [ ] Write tests for SOP tools
+- [ ] Test vector store SOP functions
+- [ ] Test analytics collection
+- [ ] Test regional adaptations
+- [ ] Test escalation logic
+- [ ] Achieve 80% code coverage
+
+### 6.2 Integration Testing
+- [ ] Test SOP upload and retrieval flow
+- [ ] Test chat with SOP references
+- [ ] Test escalation workflow
+- [ ] Test analytics collection
+- [ ] Test regional configurations
+- [ ] Test file processing pipeline
+
+### 6.3 User Acceptance Testing
+- [ ] Create test scenarios document
+- [ ] Test common SOP queries
+- [ ] Validate citation accuracy
+- [ ] Test escalation triggers
+- [ ] Verify regional variations
+- [ ] Check response times
+- [ ] Validate UI responsiveness
+
+### 6.4 Performance Testing
+- [ ] Test with 100+ SOPs loaded
+- [ ] Measure query response times
+- [ ] Test concurrent user load
+- [ ] Validate vector search speed
+- [ ] Check database query performance
+- [ ] Optimize slow queries
+
+## Phase 7: Documentation
+
+### 7.1 Technical Documentation
+- [ ] Update README.md with new features
+- [ ] Create SOP management guide
+- [ ] Document API endpoints
+- [ ] Add database schema documentation
+- [ ] Create deployment guide
+- [ ] Write troubleshooting guide
+
+### 7.2 User Documentation
+- [ ] Create user manual for regional teams
+- [ ] Write SOP upload guidelines
+- [ ] Create chat interaction best practices
+- [ ] Document escalation process
+- [ ] Add FAQ section
+- [ ] Create video tutorials
+
+### 7.3 Administrator Documentation
+- [ ] Write configuration guide
+- [ ] Create backup procedures
+- [ ] Document monitoring setup
+- [ ] Add security guidelines
+- [ ] Create maintenance procedures
+- [ ] Write update/upgrade guide
+
+## Phase 8: Deployment Preparation
+
+### 8.1 Pre-deployment Checklist
+- [ ] Run full test suite
+- [ ] Verify all environment variables
+- [ ] Check database migrations
+- [ ] Validate API keys and webhooks
+- [ ] Review security settings
+- [ ] Backup existing system
+
+### 8.2 Deployment Steps
+- [ ] Deploy database migrations
+- [ ] Update environment variables
+- [ ] Deploy application code
+- [ ] Verify system health
+- [ ] Test critical paths
+- [ ] Monitor error logs
+
+### 8.3 Post-deployment Validation
+- [ ] Verify chat functionality
+- [ ] Test SOP retrieval
+- [ ] Check escalation workflow
+- [ ] Validate analytics collection
+- [ ] Test file uploads
+- [ ] Monitor performance metrics
+
+## Completion Criteria
+
+- [ ] All system prompt updates implemented
+- [ ] SOP management features functional
+- [ ] UI enhancements deployed
+- [ ] Analytics tracking operational
+- [ ] Regional configuration active
+- [ ] All tests passing
+- [ ] Documentation complete
+- [ ] System deployed and validated
+
+## Notes
+
+- Each phase can be completed independently
+- Priority should be given to Phase 1 (System Prompt Update)
+- Testing should be continuous throughout implementation
+- Documentation should be updated as features are completed
+- Regular backups should be taken before major changes
