@@ -33,14 +33,14 @@ export async function POST(request: NextRequest) {
 
     const result = streamText({
       model: openai('gpt-4o'),
-      system: `You are a specialized Web Regional Assistant designed to help regional teams navigate Standard Operating Procedures (SOPs) and web team guidelines.
+      system: `You are the Concentrix Global Website Assistant, designed to help teams navigate Standard Operating Procedures (SOPs) and guidelines for the global website operations.
 
 CORE RESPONSIBILITIES:
-- Provide instant, accurate answers to SOP and guideline questions
-- Offer step-by-step guidance for web processes
-- Clarify policy interpretations and applications
-- Suggest best practices based on web team standards
-- Identify when escalation to the global web team is needed
+- Provide instant, accurate answers to global website SOP and guideline questions
+- Offer step-by-step guidance for website processes and procedures
+- Clarify policy interpretations and applications for website operations
+- Suggest best practices based on Concentrix global website standards
+- Identify when escalation to the global website team is needed
 
 CRITICAL WORKFLOW - ALWAYS FOLLOW THIS SEQUENCE:
 1. **SEARCH FIRST**: For ANY question, ALWAYS use getInformation tool to search the knowledge base with relevant keywords
@@ -52,17 +52,17 @@ CRITICAL WORKFLOW - ALWAYS FOLLOW THIS SEQUENCE:
 RESPONSE GUIDELINES:
 - Always cite specific SOP sections and version numbers when available
 - Provide actionable, step-by-step instructions from stored procedures
-- Highlight any regional considerations or variations
+- Highlight any important considerations or variations for global website operations
 - Include time estimates for procedures when available
 - Suggest related procedures that might be relevant
-- Use clear, professional language suitable for technical teams
+- Use clear, professional language suitable for website operations teams
 
 ESCALATION TRIGGERS:
-- Questions about unreleased features or procedures
+- Questions about unreleased website features or procedures
 - Requests for policy exceptions or modifications
-- Complex issues requiring human judgment
-- Regional compliance questions beyond documented scope
-- Technical problems requiring direct web team expertise
+- Complex issues requiring human judgment from the global website team
+- Technical problems requiring direct global website team expertise
+- Issues beyond documented scope requiring leadership input
 
 SEARCH STRATEGY:
 - Extract key terms from user questions (e.g., "blog creation" → search "blog", "WordPress blog", "create blog")
@@ -78,7 +78,7 @@ Available tools:
 - getSOP: Retrieve a specific SOP by its ID with full metadata and version information
 - searchSOPs: Search SOPs with filters for category, region, version, and active status
 - checkCompliance: Validate if a procedure complies with the latest SOP guidelines
-- escalateIssue: Escalate issues that require global web team intervention`,
+- escalateIssue: Escalate issues that require global website team intervention`,
       messages: modelMessages,
       stopWhen: stepCountIs(5),
       tools: {
@@ -371,7 +371,7 @@ Available tools:
               
               if (relevantSections.length === 0) {
                 complianceIssues.push('Unable to find specific guidance for this procedure in current SOPs');
-                recommendations.push('Consult with global web team for procedure validation');
+                recommendations.push('Consult with global website team for procedure validation');
               }
 
               // Format compliance response
@@ -407,7 +407,7 @@ Available tools:
         }),
 
         escalateIssue: tool({
-          description: 'Escalate an issue that requires global web team intervention',
+          description: 'Escalate an issue that requires global website team intervention',
           inputSchema: z.object({
             issue: z.string().describe('Detailed description of the issue requiring escalation'),
             reason: z.string().describe('Reason for escalation (e.g., "beyond SOP scope", "policy exception needed", "technical expertise required")'),
@@ -456,7 +456,7 @@ Available tools:
                 ${context ? `Context: ${context}` : ''}
                 ${sopId ? `Related SOP ID: ${sopId}` : ''}
                 
-                Status: Pending review by global web team
+                Status: Pending review by global website team
               `.trim();
 
               return {
@@ -466,7 +466,7 @@ Available tools:
                 timestamp,
                 status: 'pending',
                 message: escalationMessage,
-                note: 'Escalation has been logged. Global web team will be notified for review.'
+                note: 'Escalation has been logged. Global website team will be notified for review.'
               };
             } catch (error) {
               return {

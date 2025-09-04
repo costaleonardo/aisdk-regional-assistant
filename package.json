@@ -1,7 +1,7 @@
 {
-  "name": "aisdk-rag-postgresql-starter",
+  "name": "concentrix-website-assistant",
   "version": "1.0.0",
-  "description": "AI-powered RAG chatbot with PostgreSQL vector storage",
+  "description": "Concentrix Global Website Assistant with AI-powered SOPs and procedures guidance",
   "main": "index.js",
   "scripts": {
     "dev": "next dev",

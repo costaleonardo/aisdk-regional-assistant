@@ -87,23 +87,23 @@
 - [x] Update message rendering for citations
 - [x] Add regional indicator in header
 
-### 3.2 Enhance File Management UI
-- [ ] Open `/src/app/files/page.tsx`
-- [ ] Add SOP categorization form
-  - [ ] Version number input field
-  - [ ] Category dropdown selector
-  - [ ] Region multi-select
-  - [ ] Effective date picker
-- [ ] Update file list display
-  - [ ] Show SOP version badges
-  - [ ] Display region tags
-  - [ ] Add category labels
-  - [ ] Show expiry status indicator
-- [ ] Create SOP filter sidebar
-  - [ ] Filter by category
-  - [ ] Filter by region
-  - [ ] Filter by status (active/expired)
-- [ ] Add bulk SOP update functionality
+### 3.2 Enhance File Management UI ✅
+- [x] Open `/src/app/files/page.tsx`
+- [x] Add SOP categorization form
+  - [x] Version number input field
+  - [x] Category dropdown selector
+  - [x] Region multi-select
+  - [x] Effective date picker
+- [x] Update file list display
+  - [x] Show SOP version badges
+  - [x] Display region tags
+  - [x] Add category labels
+  - [x] Show expiry status indicator
+- [x] Create SOP filter sidebar
+  - [x] Filter by category
+  - [x] Filter by region
+  - [x] Filter by status (active/expired)
+- [x] Add bulk SOP update functionality
 
 ### 3.3 Create SOP Dashboard Component
 - [ ] Create `/src/components/sop-dashboard.tsx`

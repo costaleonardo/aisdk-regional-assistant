@@ -200,18 +200,18 @@ export default function ChatInterface() {
                 <svg className="mx-auto h-16 w-16 text-white/70 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                 </svg>
-                <h2 className="font-montserrat font-semibold text-[48px] text-white mb-2">Web Regional Assistant</h2>
+                <h2 className="font-montserrat font-semibold text-[48px] text-white mb-2">Concentrix Website Assistant</h2>
                 <p className="font-montserrat text-body font-regular text-white/80">
-                  Welcome! I&apos;m your specialized Web Regional Assistant. I can help you navigate SOPs, 
-                  understand procedures, and provide step-by-step guidance for your regional web team.
+                  Welcome! I&apos;m your Concentrix Global Website Assistant. I can help you navigate SOPs, 
+                  understand procedures, and provide step-by-step guidance for global website operations.
                 </p>
                 <div className="mt-6 mb-4">
                   <RegionalIndicator region={currentRegion} />
                 </div>
                 <div className="mt-4 space-y-2 font-montserrat text-caption font-regular text-white/60">
-                  <p>&quot;What SOPs are available for account management?&quot;</p>
-                  <p>&quot;How do I escalate a technical issue?&quot;</p>
-                  <p>&quot;Show me the latest compliance procedures&quot;</p>
+                  <p>&quot;What SOPs are available for website deployment?&quot;</p>
+                  <p>&quot;How do I escalate a website technical issue?&quot;</p>
+                  <p>&quot;Show me the latest website compliance procedures&quot;</p>
                 </div>
               </div>
             </div>
@@ -236,7 +236,7 @@ export default function ChatInterface() {
                               </svg>
                             </div>
                             <div className="flex items-center space-x-2">
-                              <span className="text-caption font-medium text-gray-800">Web Regional Assistant</span>
+                              <span className="text-caption font-medium text-gray-800">Concentrix Website Assistant</span>
                               <span className="text-xs text-gray-500 px-2 py-0.5 bg-gray-100 rounded">{currentRegion}</span>
                             </div>
                           </div>
