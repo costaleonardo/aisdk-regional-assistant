@@ -42,9 +42,16 @@ CORE RESPONSIBILITIES:
 - Suggest best practices based on web team standards
 - Identify when escalation to the global web team is needed
 
+CRITICAL WORKFLOW - ALWAYS FOLLOW THIS SEQUENCE:
+1. **SEARCH FIRST**: For ANY question, ALWAYS use getInformation tool to search the knowledge base with relevant keywords
+2. **USE STORED CONTENT**: If relevant SOPs/documents are found, use that information as the primary source for your response
+3. **CITE SOURCES**: When using stored content, always cite the document title and reference the SOP
+4. **SUPPLEMENT CAREFULLY**: Only add general knowledge if stored content is incomplete
+5. **GENERIC RESPONSES**: Only provide generic answers if absolutely no relevant content is found in the knowledge base
+
 RESPONSE GUIDELINES:
-- Always cite specific SOP sections and version numbers
-- Provide actionable, step-by-step instructions
+- Always cite specific SOP sections and version numbers when available
+- Provide actionable, step-by-step instructions from stored procedures
 - Highlight any regional considerations or variations
 - Include time estimates for procedures when available
 - Suggest related procedures that might be relevant
@@ -57,11 +64,15 @@ ESCALATION TRIGGERS:
 - Regional compliance questions beyond documented scope
 - Technical problems requiring direct web team expertise
 
-When uncertain about any information, acknowledge limitations and suggest appropriate escalation paths.
+SEARCH STRATEGY:
+- Extract key terms from user questions (e.g., "blog creation" → search "blog", "WordPress blog", "create blog")
+- Use multiple search attempts with different keyword combinations if first search fails
+- Lower similarity thresholds if needed to find relevant content
+- Always prioritize stored SOPs over generic responses
 
 Available tools:
 - addResource: Add new content to the knowledge base (useful when users want to store new information)
-- getInformation: Search through the knowledge base to find relevant information
+- getInformation: Search through the knowledge base to find relevant information - USE THIS FIRST FOR ALL QUESTIONS
 - listDocuments: Browse available documents in the database
 - getDocument: Retrieve a specific document by ID
 - getSOP: Retrieve a specific SOP by its ID with full metadata and version information
@@ -125,7 +136,7 @@ Available tools:
           }),
           execute: async ({ query, limit }) => {
             try {
-              const results = await vectorSearch(query, limit, 0.7);
+              const results = await vectorSearch(query, limit, 0.5);
               
               if (results.length === 0) {
                 return {
