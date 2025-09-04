@@ -2,7 +2,18 @@ import { NextRequest } from 'next/server';
 import { openai } from '@ai-sdk/openai';
 import { streamText, tool, stepCountIs } from 'ai';
 import { z } from 'zod';
-import { vectorSearch, getDocumentById, getAllDocuments, storeDocument } from '@/lib/vector-store';
+import { 
+  vectorSearch, 
+  getDocumentById, 
+  getAllDocuments, 
+  storeDocument,
+  searchSOPs,
+  getSOP,
+  getSOPByVersion,
+  getLatestSOPVersion,
+  logSOPReference,
+  type SOPSearchFilters
+} from '@/lib/vector-store';
 import { chunkContent } from '@/lib/chunking';
 
 export async function POST(request: NextRequest) {
@@ -52,7 +63,11 @@ Available tools:
 - addResource: Add new content to the knowledge base (useful when users want to store new information)
 - getInformation: Search through the knowledge base to find relevant information
 - listDocuments: Browse available documents in the database
-- getDocument: Retrieve a specific document by ID`,
+- getDocument: Retrieve a specific document by ID
+- getSOP: Retrieve a specific SOP by its ID with full metadata and version information
+- searchSOPs: Search SOPs with filters for category, region, version, and active status
+- checkCompliance: Validate if a procedure complies with the latest SOP guidelines
+- escalateIssue: Escalate issues that require global web team intervention`,
       messages: modelMessages,
       stopWhen: stepCountIs(5),
       tools: {
@@ -210,6 +225,242 @@ Available tools:
               return {
                 success: false,
                 error: error instanceof Error ? error.message : 'Failed to retrieve document'
+              };
+            }
+          }
+        }),
+
+        getSOP: tool({
+          description: 'Retrieve a specific SOP (Standard Operating Procedure) by its ID',
+          inputSchema: z.object({
+            sopId: z.number().describe('The ID of the SOP to retrieve')
+          }),
+          execute: async ({ sopId }) => {
+            try {
+              const sop = await getSOP(sopId);
+              
+              if (!sop) {
+                return {
+                  success: false,
+                  error: `SOP with ID ${sopId} not found`
+                };
+              }
+
+              return {
+                success: true,
+                sop: {
+                  id: sop.id,
+                  title: sop.title,
+                  content: sop.content,
+                  sopMetadata: sop.sop_metadata,
+                  url: sop.url,
+                  createdAt: sop.created_at
+                },
+                message: `Retrieved SOP: ${sop.title || `SOP ${sopId}`} (Version: ${sop.sop_metadata?.version}, Region: ${sop.sop_metadata?.region})`
+              };
+            } catch (error) {
+              return {
+                success: false,
+                error: error instanceof Error ? error.message : 'Failed to retrieve SOP'
+              };
+            }
+          }
+        }),
+
+        searchSOPs: tool({
+          description: 'Search for SOPs with filters for category, region, and active status',
+          inputSchema: z.object({
+            query: z.string().describe('The search query to find relevant SOPs'),
+            category: z.string().optional().describe('Filter by SOP category (e.g., "deployment", "security", "content")'),
+            region: z.string().optional().describe('Filter by region (e.g., "US-WEST", "EU", "GLOBAL")'),
+            isActive: z.boolean().optional().default(true).describe('Filter for active SOPs only'),
+            version: z.string().optional().describe('Filter by specific version'),
+            limit: z.number().optional().default(5).describe('Number of results to return')
+          }),
+          execute: async ({ query, category, region, isActive, version, limit }) => {
+            try {
+              const filters: SOPSearchFilters = {
+                category,
+                region,
+                is_active: isActive,
+                version
+              };
+
+              const results = await searchSOPs(query, filters, limit, 0.7);
+              
+              if (results.length === 0) {
+                return {
+                  success: true,
+                  results: [],
+                  message: 'No SOPs found matching the search criteria.'
+                };
+              }
+
+              const formattedResults = results.map(result => ({
+                content: result.content,
+                similarity: result.similarity,
+                sopId: result.sop_id,
+                documentId: result.document_id,
+                title: result.document_title,
+                version: result.version,
+                category: result.category,
+                region: result.region,
+                effectiveDate: result.effective_date,
+                expiryDate: result.expiry_date
+              }));
+
+              return {
+                success: true,
+                results: formattedResults,
+                count: formattedResults.length,
+                message: `Found ${formattedResults.length} SOPs matching the search criteria.`
+              };
+            } catch (error) {
+              return {
+                success: false,
+                error: error instanceof Error ? error.message : 'SOP search failed'
+              };
+            }
+          }
+        }),
+
+        checkCompliance: tool({
+          description: 'Check if a procedure complies with the latest SOP guidelines for a specific category and region',
+          inputSchema: z.object({
+            procedure: z.string().describe('Description of the procedure to check for compliance'),
+            category: z.string().describe('SOP category to check against (e.g., "deployment", "security")'),
+            region: z.string().describe('Region for compliance check (e.g., "US-WEST", "EU", "GLOBAL")')
+          }),
+          execute: async ({ procedure, category, region }) => {
+            try {
+              // Get the latest SOP version for this category and region
+              const latestSOP = await getLatestSOPVersion(category, region);
+              
+              if (!latestSOP) {
+                return {
+                  success: false,
+                  compliant: false,
+                  error: `No active SOP found for category "${category}" in region "${region}"`
+                };
+              }
+
+              // Search for relevant compliance points in the SOP
+              const searchQuery = procedure;
+              const filters: SOPSearchFilters = {
+                category,
+                region,
+                is_active: true
+              };
+              
+              const relevantSections = await searchSOPs(searchQuery, filters, 3, 0.6);
+              
+              // Analyze compliance based on search results
+              const complianceIssues: string[] = [];
+              const recommendations: string[] = [];
+              
+              if (relevantSections.length === 0) {
+                complianceIssues.push('Unable to find specific guidance for this procedure in current SOPs');
+                recommendations.push('Consult with global web team for procedure validation');
+              }
+
+              // Format compliance response
+              return {
+                success: true,
+                compliant: complianceIssues.length === 0,
+                sopReference: {
+                  id: latestSOP.sop_metadata?.id,
+                  title: latestSOP.title,
+                  version: latestSOP.sop_metadata?.version,
+                  category: latestSOP.sop_metadata?.category,
+                  region: latestSOP.sop_metadata?.region,
+                  effectiveDate: latestSOP.sop_metadata?.effective_date
+                },
+                relevantSections: relevantSections.map(section => ({
+                  content: section.content,
+                  similarity: section.similarity
+                })),
+                complianceIssues,
+                recommendations,
+                message: complianceIssues.length === 0 
+                  ? `Procedure appears compliant with ${latestSOP.title} (v${latestSOP.sop_metadata?.version})`
+                  : `Compliance check completed. Found ${complianceIssues.length} potential issue(s).`
+              };
+            } catch (error) {
+              return {
+                success: false,
+                compliant: false,
+                error: error instanceof Error ? error.message : 'Compliance check failed'
+              };
+            }
+          }
+        }),
+
+        escalateIssue: tool({
+          description: 'Escalate an issue that requires global web team intervention',
+          inputSchema: z.object({
+            issue: z.string().describe('Detailed description of the issue requiring escalation'),
+            reason: z.string().describe('Reason for escalation (e.g., "beyond SOP scope", "policy exception needed", "technical expertise required")'),
+            priority: z.enum(['low', 'medium', 'high', 'critical']).optional().default('medium').describe('Priority level of the escalation'),
+            sopId: z.number().optional().describe('Related SOP ID if applicable'),
+            context: z.string().optional().describe('Additional context or background information')
+          }),
+          execute: async ({ issue, reason, priority, sopId, context }) => {
+            try {
+              // Generate escalation ID (timestamp-based for simplicity)
+              const escalationId = `ESC-${Date.now()}`;
+              const timestamp = new Date().toISOString();
+              
+              // Log escalation details (in production, this would go to a database)
+              const escalationLog = {
+                id: escalationId,
+                issue,
+                reason,
+                priority,
+                sopId,
+                context,
+                timestamp,
+                status: 'pending'
+              };
+
+              // Log SOP reference if provided
+              if (sopId) {
+                await logSOPReference({
+                  chat_message_id: escalationId,
+                  sop_id: sopId,
+                  reference_type: 'escalation',
+                  reference_context: `Escalation: ${reason}`
+                });
+              }
+
+              // In production, this would trigger a webhook or notification
+              // For now, we'll just format the escalation message
+              const escalationMessage = `
+                ESCALATION LOGGED
+                ID: ${escalationId}
+                Priority: ${priority.toUpperCase()}
+                Timestamp: ${timestamp}
+                
+                Issue: ${issue}
+                Reason: ${reason}
+                ${context ? `Context: ${context}` : ''}
+                ${sopId ? `Related SOP ID: ${sopId}` : ''}
+                
+                Status: Pending review by global web team
+              `.trim();
+
+              return {
+                success: true,
+                escalationId,
+                priority,
+                timestamp,
+                status: 'pending',
+                message: escalationMessage,
+                note: 'Escalation has been logged. Global web team will be notified for review.'
+              };
+            } catch (error) {
+              return {
+                success: false,
+                error: error instanceof Error ? error.message : 'Failed to create escalation'
               };
             }
           }

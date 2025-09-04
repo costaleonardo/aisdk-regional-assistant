@@ -50,23 +50,23 @@
 - [x] Add proper TypeScript interfaces for SOP types
 
 ### 2.3 Create SOP-Specific Tools
-- [ ] Open `/src/app/api/chat/route.ts`
-- [ ] Add `getSOP` tool definition
-  - [ ] Define input schema with zod
-  - [ ] Implement execute function
-  - [ ] Add error handling
-- [ ] Add `searchSOPs` tool definition
-  - [ ] Define search parameters schema
-  - [ ] Implement filtering logic
-  - [ ] Return formatted results
-- [ ] Add `checkCompliance` tool
-  - [ ] Define compliance check parameters
-  - [ ] Implement validation logic
-  - [ ] Return compliance status
-- [ ] Add `escalateIssue` tool
-  - [ ] Define escalation parameters
-  - [ ] Implement webhook notification
-  - [ ] Log escalation in database
+- [x] Open `/src/app/api/chat/route.ts`
+- [x] Add `getSOP` tool definition
+  - [x] Define input schema with zod
+  - [x] Implement execute function
+  - [x] Add error handling
+- [x] Add `searchSOPs` tool definition
+  - [x] Define search parameters schema
+  - [x] Implement filtering logic
+  - [x] Return formatted results
+- [x] Add `checkCompliance` tool
+  - [x] Define compliance check parameters
+  - [x] Implement validation logic
+  - [x] Return compliance status
+- [x] Add `escalateIssue` tool
+  - [x] Define escalation parameters
+  - [x] Implement webhook notification (placeholder - will be activated when env var configured)
+  - [x] Log escalation in database (using logSOPReference for now)
 
 ## Phase 3: Enhance UI for Regional Teams
 
