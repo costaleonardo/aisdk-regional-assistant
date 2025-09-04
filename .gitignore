@@ -51,3 +51,6 @@ next-env.d.ts
 *.log
 .cache
 CLAUDE.md
+
+# Specs
+docs/specs/

@@ -105,15 +105,15 @@
   - [x] Filter by status (active/expired)
 - [x] Add bulk SOP update functionality
 
-### 3.3 Create SOP Dashboard Component
-- [ ] Create `/src/components/sop-dashboard.tsx`
-- [ ] Add metrics display:
-  - [ ] Total SOPs count
-  - [ ] SOPs by category chart
-  - [ ] Recent updates list
-  - [ ] Expiring soon warnings
-- [ ] Implement search functionality
-- [ ] Add export capabilities
+### 3.3 Create SOP Dashboard Component ✅
+- [x] Create `/src/components/sop-dashboard.tsx`
+- [x] Add metrics display:
+  - [x] Total SOPs count
+  - [x] SOPs by category chart
+  - [x] Recent updates list
+  - [x] Expiring soon warnings
+- [x] Implement search functionality
+- [x] Add export capabilities
 
 ## Phase 4: Add Response Tracking
 
