@@ -1,29 +1,33 @@
-# RAG Assistant - AI-Powered Knowledge Base
+# Concentrix Global Website Assistant
 
-A professional RAG (Retrieval Augmented Generation) application with a beautiful chat interface, built with Next.js 14, Vercel AI SDK, and PostgreSQL with pgvector. Features a sliding sidebar navigation, streaming chat responses, and intelligent document search capabilities.
+An AI-powered Standard Operating Procedure (SOP) assistant designed specifically for regional website teams. Built with Next.js 14, Vercel AI SDK v5, and PostgreSQL with pgvector, this application provides instant access to SOPs, compliance checking, and escalation management for global website operations.
 
 ## Features
 
-- **🎨 Professional UI** - Beautiful chat interface with sliding sidebar navigation
-- **🚀 Quick Setup** - Get your RAG application running in minutes
-- **🔍 Vector Search** - PostgreSQL with pgvector for efficient semantic similarity search
-- **🤖 AI-Powered Chat** - Streaming responses with GPT-4o and intelligent tool calling
-- **📝 Direct Input** - Add text content directly through chat interface
-- **⚡ Real-time Streaming** - Smooth chat experience with streaming responses
-- **🛠️ Smart Tools** - AI agent with multiple tools for searching and content management
+- **📋 SOP Management** - Complete Standard Operating Procedure system with version control
+- **🌍 Regional Support** - Global and region-specific SOP handling (US-WEST, EMEA, APAC, etc.)
+- **✅ Compliance Checking** - Validate procedures against latest approved SOPs
+- **🚨 Smart Escalation** - Automatic escalation when issues require global team intervention
+- **🔍 Semantic Search** - AI-powered search across all SOPs with similarity scoring
+- **📊 SOP Analytics** - Usage tracking and compliance monitoring dashboard
+- **📁 File Processing** - Support for PDF, DOCX, TXT, MD, CSV document upload
+- **⚡ Streaming Chat** - Real-time responses with GPT-4o and tool visualization
+- **🎨 Professional UI** - Concentrix-branded design system with Montserrat typography
 - **📱 Responsive Design** - Works seamlessly on desktop and mobile devices
 - **📦 TypeScript** - Full type safety across the application
 
 ## Tech Stack
 
-- **Framework**: Next.js 14 (App Router)
-- **AI SDK**: Vercel AI SDK v5.0.27
-- **LLM**: OpenAI GPT-4o
+- **Framework**: Next.js 14 (App Router) with React 18
+- **AI SDK**: Vercel AI SDK v5.0.27 with streaming and tool calling
+- **LLM**: OpenAI GPT-4o for chat responses
 - **Embeddings**: OpenAI text-embedding-ada-002 (1536 dimensions)
-- **Database**: PostgreSQL with pgvector extension
-- **Styling**: Tailwind CSS v4 with custom design system
-- **Typography**: Montserrat font family
-- **Language**: TypeScript
+- **Database**: PostgreSQL with pgvector extension and HNSW indexes
+- **File Processing**: pdf-parse, mammoth, csv-parse for document handling
+- **Styling**: Tailwind CSS v4 with Concentrix design system
+- **Typography**: Montserrat font family with custom scales
+- **Language**: TypeScript with full type safety
+- **Icons**: Lucide React for consistent iconography
 
 ## Quick Start
 
@@ -37,16 +41,20 @@ A professional RAG (Retrieval Augmented Generation) application with a beautiful
 
 ### Installation
 
-1. **Clone the template**:
+1. **Clone the repository**:
 ```bash
-git clone https://github.com/yourusername/aisdk-rag-postgresql-starter.git
-cd aisdk-rag-postgresql-starter
+git clone <repository-url>
+cd concentrix-website-assistant
 ```
 
 2. **Install dependencies**:
 ```bash
+pnpm install
+# or
 npm install
 ```
+
+**Note**: This project uses `pnpm` as the primary package manager, but `npm` commands work as well.
 
 3. **Set up environment variables**:
 ```bash
@@ -61,12 +69,19 @@ DATABASE_URL=postgresql://...
 
 4. **Initialize the database**:
 
-Run the schema SQL in your PostgreSQL database:
+Run the schema and migrations in your PostgreSQL database:
 ```bash
+# Initial schema
 psql $DATABASE_URL < database/schema.sql
+
+# File support migration
+psql $DATABASE_URL < database/migrations/001_add_file_columns.sql
+
+# SOP metadata migration (core feature)
+psql $DATABASE_URL < database/migrations/002_add_sop_metadata.sql
 ```
 
-Or use your database provider's SQL editor to run the contents of `database/schema.sql`.
+Or use your database provider's SQL editor to run these files in order.
 
 5. **Start the development server**:
 ```bash
@@ -77,86 +92,117 @@ Open [http://localhost:3000](http://localhost:3000) to see your application.
 
 ## Usage
 
-### 1. Add Content to Knowledge Base
+### 1. SOP Management
 
-You can add content to your knowledge base in multiple ways:
+**Add SOPs to the system**:
+- Upload SOP documents via the Files page (supports PDF, DOCX, TXT, MD, CSV)
+- Add SOP content directly through chat: "Add this SOP about deployment procedures..."
+- Use the `addResource` tool with proper SOP metadata (version, category, region)
 
-**Via Chat Interface**:
-- Ask the assistant to add content directly: "Add this information about..."
-- The AI will use the `addResource` tool to store content with proper chunking
+**SOP Features**:
+- **Version Control**: Track different versions of SOPs with effective/expiry dates
+- **Regional Scope**: Support for GLOBAL, US-WEST, EMEA, APAC, and other regions
+- **Categories**: Organize SOPs by category (deployment, security, content, etc.)
+- **Approval Status**: Track draft, review, and approved SOPs
 
-**Automatic Processing**:
-- Content is intelligently chunked using sentence boundaries
-- Each chunk is embedded using OpenAI's text-embedding-ada-002
-- Stored in PostgreSQL with vector indexes for fast similarity search
+### 2. Chat with the Assistant
 
-### 2. Chat with Your Knowledge Base
-
-The AI assistant provides intelligent search and retrieval:
-- **Semantic Search**: Find relevant information using natural language queries
-- **Source Citation**: Get accurate answers with source references
-- **Multi-step Reasoning**: Complex queries handled with up to 5 reasoning steps
-- **Content Suggestions**: AI suggests adding missing information when needed
+The AI assistant specializes in website SOP guidance:
+- **SOP Search**: "How do I deploy a blog post?" - searches relevant deployment SOPs
+- **Compliance Check**: Validates procedures against latest approved guidelines
+- **Step-by-step Guidance**: Provides detailed instructions from stored procedures
+- **Smart Escalation**: Automatically escalates complex issues to global team
+- **Regional Context**: Considers your region's specific SOPs and variations
 
 ### Available AI Tools
 
-The chat interface includes these intelligent tools:
+The chat interface includes specialized tools for SOP management:
 
-- **`addResource`**: Add new content directly to knowledge base through chat
-- **`getInformation`**: Semantic vector search with similarity scoring
-- **`getDocument`**: Retrieve specific documents by ID with full content
-- **`listDocuments`**: Browse available documents with previews and metadata
+- **`addResource`**: Add new SOPs and guidelines to the knowledge base
+- **`getInformation`**: Semantic search across all SOP content with similarity scoring
+- **`listDocuments`**: Browse available documents with metadata filtering
+- **`getDocument`**: Retrieve complete documents with full content
+- **`getSOP`**: Get specific SOP with metadata and version information
+- **`searchSOPs`**: Advanced SOP search with filters (category, region, version, status)
+- **`checkCompliance`**: Validate procedures against latest SOP guidelines
+- **`escalateIssue`**: Escalate complex issues requiring global website team intervention
+
+### 3. SOP Dashboard
+
+Access the dashboard at `/dashboard` for:
+- SOP usage analytics and statistics
+- Active SOPs overview by category and region
+- Compliance tracking and escalation logs
+- Version management and approval workflows
 
 ## Project Structure
 
 ```
-aisdk-rag-postgresql-starter/
+concentrix-website-assistant/
 ├── src/
 │   ├── app/
 │   │   ├── api/
-│   │   │   ├── chat/          # AI chat endpoint with GPT-4o and tool calling
-│   │   │   └── ingest/        # Content ingestion endpoint (URL + text)
-│   │   ├── page.tsx           # Main chat interface
-│   │   ├── layout.tsx         # Root layout with Montserrat font
-│   │   └── globals.css        # Global styles with custom design system
+│   │   │   ├── chat/              # Main AI chat endpoint with SOP tools
+│   │   │   ├── ingest/            # Content ingestion endpoint
+│   │   │   ├── upload/            # File upload handler (PDF, DOCX, etc.)
+│   │   │   ├── files/             # File management endpoints
+│   │   │   │   └── [id]/          # Individual file retrieval
+│   │   │   ├── sop/
+│   │   │   │   └── dashboard/     # SOP analytics endpoint
+│   │   │   ├── test-db/           # Database connectivity testing
+│   │   │   ├── test-search/       # Vector search testing
+│   │   │   ├── files-debug/       # File operations debugging
+│   │   │   └── check-content/     # Content validation
+│   │   ├── dashboard/
+│   │   │   └── page.tsx           # SOP management dashboard
+│   │   ├── files/
+│   │   │   └── page.tsx           # File management interface
+│   │   ├── page.tsx               # Main chat interface
+│   │   ├── layout.tsx             # Root layout with Concentrix branding
+│   │   └── globals.css            # Global styles with design system
 │   ├── components/
-│   │   ├── main-layout.tsx    # Root layout with sliding sidebar
-│   │   ├── sidebar.tsx        # Professional sidebar navigation
-│   │   ├── chat-interface.tsx # Chat UI with streaming and tool visualization
-│   │   └── ui/                # Reusable UI components
-│   │       ├── button.tsx     # Styled button component
-│   │       ├── card.tsx       # Card component with variants
-│   │       └── input.tsx      # Form input component
-│   └── lib/
-│       ├── db.ts              # Neon PostgreSQL connection
-│       ├── vector-store.ts    # Vector operations and embedding generation
-│       └── chunking.ts        # Intelligent text chunking with sentence boundaries
+│   │   ├── main-layout.tsx        # Root layout with collapsible sidebar
+│   │   ├── sidebar.tsx            # Professional sidebar navigation
+│   │   ├── chat-interface.tsx     # Chat UI with streaming and tool visualization
+│   │   ├── file-upload.tsx        # Drag-and-drop file uploader
+│   │   ├── file-list.tsx          # File management component
+│   │   ├── sop-dashboard.tsx      # SOP analytics dashboard
+│   │   └── ui/                    # Reusable UI components
+│   │       ├── button.tsx         # Styled button component
+│   │       ├── card.tsx           # Card component with variants
+│   │       ├── input.tsx          # Form input component
+│   │       ├── badge.tsx          # Status badge component
+│   │       └── quick-actions.tsx  # Quick action buttons
+│   ├── lib/
+│   │   ├── db.ts                  # PostgreSQL connection with pgvector
+│   │   ├── vector-store.ts        # Vector operations with SOP-specific functions
+│   │   ├── chunking.ts            # Intelligent text chunking
+│   │   └── file-processor.ts      # Multi-format file processing
+│   └── types/
+│       └── modules.d.ts           # TypeScript module declarations
 ├── database/
-│   └── schema.sql             # PostgreSQL schema with pgvector and HNSW indexes
+│   ├── schema.sql                 # Base PostgreSQL schema
+│   └── migrations/
+│       ├── 001_add_file_columns.sql    # File upload support
+│       └── 002_add_sop_metadata.sql    # SOP management tables
 ├── public/
-│   └── logo.svg               # Application logo
-├── package.json               # Dependencies including AI SDK v5 and Tailwind v4
-├── tailwind.config.js         # Custom design system configuration
-└── CLAUDE.md                  # Development guidance for Claude Code
+│   ├── concentrix-logo.webp       # Concentrix branding
+│   └── logo.svg                   # Application logo
+├── docs/
+│   └── specs/
+│       └── CHECKLIST.md           # Development checklist
+├── package.json                   # Dependencies and scripts
+├── tailwind.config.js             # Concentrix design system
+├── CLAUDE.md                      # Development guidance
+└── README.md                      # This file
 ```
 
 ## API Endpoints
 
-### POST `/api/ingest`
-Ingest content from raw text.
+### Core Endpoints
 
-**Request body**:
-```json
-{
-  "content": "Your text content...",
-  "title": "Document Title",
-  "chunkSize": 1000,      // optional
-  "chunkOverlap": 100     // optional
-}
-```
-
-### POST `/api/chat`
-Chat with the AI assistant.
+#### POST `/api/chat`
+Main chat interface with SOP-specialized AI assistant.
 
 **Request body**:
 ```json
@@ -164,31 +210,112 @@ Chat with the AI assistant.
   "messages": [
     {
       "role": "user",
-      "content": "Your question here"
+      "content": "How do I deploy a WordPress blog post?"
     }
   ]
 }
 ```
 
+#### POST `/api/ingest`
+Ingest text content with optional SOP metadata.
+
+**Request body**:
+```json
+{
+  "content": "SOP content...",
+  "title": "Website Deployment SOP v2.1",
+  "chunkSize": 1000,
+  "chunkOverlap": 100,
+  "sopMetadata": {
+    "version": "2.1",
+    "category": "deployment",
+    "region": "GLOBAL",
+    "effective_date": "2025-01-01"
+  }
+}
+```
+
+#### POST `/api/upload`
+Upload files (PDF, DOCX, TXT, MD, CSV) with automatic processing.
+
+**Form data**: `multipart/form-data` with file field
+
+### File Management
+
+#### GET `/api/files`
+List all uploaded documents with metadata.
+
+#### GET `/api/files/[id]`
+Retrieve specific document by ID.
+
+### SOP Management
+
+#### GET `/api/sop/dashboard`
+SOP analytics and usage statistics.
+
+### Debug Endpoints
+
+#### GET `/api/test-db`
+Test database connectivity and vector operations.
+
+#### GET `/api/test-search`
+Test vector similarity search functionality.
+
+#### GET `/api/files-debug`
+Debug file operations and storage.
+
+#### GET `/api/check-content`
+Validate content processing and chunking.
+
 ## Database Schema
 
-The template uses a simple but powerful schema:
+The application uses a comprehensive schema optimized for SOP management:
 
-- **`documents`**: Stores original content and metadata
-- **`document_chunks`**: Stores text chunks with vector embeddings
-- **Indexes**: HNSW index for fast similarity search
+### Core Tables
+- **`documents`**: Stores original content with file metadata and source type
+- **`document_chunks`**: Text chunks with 1536-dimensional embeddings
+
+### SOP-Specific Tables
+- **`sop_metadata`**: SOP versions, categories, regions, approval status, effective dates
+- **`sop_references`**: Tracks SOP usage in chat conversations for analytics
+- **`escalations`**: Logs escalation events for compliance tracking
+- **`procedure_times`**: Stores estimated vs actual procedure execution times
+
+### Views and Functions
+- **`active_sops`**: View of currently effective SOPs
+- **`sop_usage_stats`**: Usage analytics by SOP
+- **`get_latest_sop_version()`**: Function to retrieve latest SOP versions
+- **`log_sop_reference()`**: Function to track SOP citations
+
+### Indexes
+- **HNSW index** on embeddings for fast cosine similarity search
+- **GIN indexes** on JSONB metadata fields
+- **B-tree indexes** on frequently queried SOP metadata fields
 
 ## UI Design System
 
+The application uses Concentrix's professional design system:
+
+### Typography
+- **Font**: Montserrat font family throughout
+- **Scale**: heading-1 (48px) to caption (12px) with proper line heights
+- **Weights**: regular (400), medium (500), semibold (600), bold (700)
+
 ### Color Palette
-- **Primary**: #003D5B (Unifying Blue) - Sidebar background and accents
-- **Background**: White content areas with blue sidebar theme
-- **Typography**: Montserrat font with custom scales (heading-1 to heading-5, body, caption)
+- **Primary**: #003D5B (Unifying Blue) - Sidebar and primary accents
+- **Secondary**: Jade Green (#007380) for secondary elements
+- **Seafoam Teal**: #25E2CC with tints (80%, 60%, 40%, 20%, 10%) for highlights
+- **Accent Colors**: 
+  - Tangerine Orange (#FF8400) with 20% tint
+  - Sunshine Yellow (#FBCA18) with 20% tint
+  - Raspberry Pink (#CC3262)
+- **Layout**: White content areas with professional blue sidebar theme
 
 ### Layout System
-- **Sidebar**: Collapsible (64px collapsed, 256px expanded) with smooth animations
+- **Sidebar**: Collapsible navigation (64px collapsed, 256px expanded) with smooth animations
 - **Responsive**: Mobile-friendly design with proper touch interactions
-- **Components**: Consistent UI components with variant support
+- **Components**: Consistent UI components with variant support (buttons, cards, badges)
+- **Spacing**: Consistent spacing system following Tailwind best practices
 
 ## Customization
 
@@ -218,6 +345,16 @@ tools: {
 }
 ```
 
+### Add Custom SOP Categories
+
+Extend SOP categories in the database and AI tools:
+
+```sql
+-- Add new categories to your SOPs
+INSERT INTO sop_metadata (document_id, version, category, region, effective_date)
+VALUES (1, '1.0', 'custom_category', 'GLOBAL', NOW());
+```
+
 ### Change Embedding Model
 
 Update the embedding model in `src/lib/vector-store.ts`:
@@ -240,12 +377,22 @@ const {
 
 ### Customize UI Theme
 
-Update the design system in `tailwind.config.js`:
+Update the Concentrix design system in `tailwind.config.js`:
 
 ```javascript
 colors: {
-  'unifying-blue': '#003D5B',  // Primary brand color
-  // Add your custom colors
+  'unifying-blue': '#003D5B',     // Concentrix primary
+  'jade-green': '#007380',        // Concentrix secondary
+  'seafoam': {
+    100: '#25E2CC',               // Base seafoam teal
+    80: '#51EBD6',                // 80% tint
+    // ... other tints
+  },
+  'tangerine': {
+    100: '#FF8400',               // Tangerine orange
+    20: '#FFE6CC',                // 20% tint
+  },
+  // Add your custom colors while maintaining brand consistency
 }
 ```
 
@@ -285,7 +432,7 @@ colors: {
    ```
 3. Create database and enable extension:
    ```sql
-   CREATE DATABASE rag_db;
+   CREATE DATABASE concentrix_assistant;
    CREATE EXTENSION vector;
    ```
 
@@ -323,11 +470,23 @@ CMD ["npm", "start"]
 ### "pgvector extension not found"
 - Enable the extension: `CREATE EXTENSION IF NOT EXISTS vector;`
 - Check your database provider supports pgvector
+- For Neon: Extension should be available by default
+- For Supabase: Enable in Database → Extensions
 
 ### "OpenAI API key is invalid"
 - Verify your API key is correct
 - Check you have credits in your OpenAI account
 - Ensure the key has proper permissions
+
+### "SOP metadata not found"
+- Ensure you've run migration `002_add_sop_metadata.sql`
+- Check that SOP documents have proper metadata when stored
+- Use `storeSOP()` function instead of `storeDocument()` for SOPs
+
+### "File upload fails"
+- Check file size (max 10MB)
+- Verify file type is supported (PDF, DOCX, TXT, MD, CSV)
+- Ensure proper file processing dependencies are installed
 
 ## Contributing
 
@@ -353,4 +512,4 @@ For issues and questions:
 
 ---
 
-**RAG Assistant** - Built with ❤️ using Vercel AI SDK, PostgreSQL, and a professional design system for beautiful RAG experiences. :) :)
+**Concentrix Global Website Assistant** - Empowering regional website teams with AI-powered SOP guidance, built with Vercel AI SDK, PostgreSQL, and Concentrix's professional design system.

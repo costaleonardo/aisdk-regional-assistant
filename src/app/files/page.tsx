@@ -40,9 +40,9 @@ export default function FilesPage() {
               <FileText className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">File Manager</h1>
+              <h1 className="text-3xl font-bold text-gray-900">Document & SOP Manager</h1>
               <p className="text-gray-600">
-                Upload and manage your documents for AI-powered search and retrieval
+                Upload and manage your documents and Standard Operating Procedures (SOPs) for AI-powered search and retrieval
               </p>
             </div>
           </div>
@@ -62,13 +62,13 @@ export default function FilesPage() {
         </div>
 
         {/* Feature Overview Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card variant="bordered">
             <CardContent className="p-6 text-center">
               <Upload className="w-8 h-8 mx-auto mb-3 text-blue-500" />
               <h3 className="text-lg font-semibold mb-2">Easy Upload</h3>
               <p className="text-gray-600 text-sm">
-                Drag and drop or click to upload PDF, DOCX, TXT, MD, and CSV files up to 10MB each.
+                Upload documents and configure them as SOPs with version control and metadata.
               </p>
             </CardContent>
           </Card>
@@ -76,9 +76,19 @@ export default function FilesPage() {
           <Card variant="bordered">
             <CardContent className="p-6 text-center">
               <Search className="w-8 h-8 mx-auto mb-3 text-green-500" />
-              <h3 className="text-lg font-semibold mb-2">AI-Powered Search</h3>
+              <h3 className="text-lg font-semibold mb-2">SOP Management</h3>
               <p className="text-gray-600 text-sm">
-                Your uploaded content becomes instantly searchable through semantic AI search in the chat.
+                Organize SOPs by category, region, and status with advanced filtering and bulk operations.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card variant="bordered">
+            <CardContent className="p-6 text-center">
+              <AlertCircle className="w-8 h-8 mx-auto mb-3 text-orange-500" />
+              <h3 className="text-lg font-semibold mb-2">Compliance Tracking</h3>
+              <p className="text-gray-600 text-sm">
+                Track SOP expiry dates, effective dates, and approval status for compliance monitoring.
               </p>
             </CardContent>
           </Card>
@@ -86,9 +96,9 @@ export default function FilesPage() {
           <Card variant="bordered">
             <CardContent className="p-6 text-center">
               <FileText className="w-8 h-8 mx-auto mb-3 text-purple-500" />
-              <h3 className="text-lg font-semibold mb-2">Smart Processing</h3>
+              <h3 className="text-lg font-semibold mb-2">AI Integration</h3>
               <p className="text-gray-600 text-sm">
-                Files are automatically chunked, embedded, and indexed for optimal retrieval performance.
+                SOPs are instantly searchable through semantic AI search in the chat interface.
               </p>
             </CardContent>
           </Card>
@@ -100,10 +110,10 @@ export default function FilesPage() {
           <div>
             <div className="mb-4">
               <h2 className="text-xl font-semibold text-gray-900 mb-2">
-                Upload New Files
+                Upload Documents & SOPs
               </h2>
               <p className="text-gray-600">
-                Add documents to your knowledge base. Supported formats: PDF, DOCX, TXT, MD, CSV.
+                Add documents to your knowledge base. Configure SOPs with version control, categories, regions, and compliance tracking.
               </p>
             </div>
             <FileUpload 
@@ -117,10 +127,10 @@ export default function FilesPage() {
           <div>
             <div className="mb-4">
               <h2 className="text-xl font-semibold text-gray-900 mb-2">
-                Your Documents
+                Document & SOP Library
               </h2>
               <p className="text-gray-600">
-                View and manage your uploaded files. All content is searchable in the chat.
+                View, filter, and manage your documents and SOPs. Track compliance, manage versions, and use advanced filtering for SOPs.
               </p>
             </div>
             <FileList 
@@ -139,7 +149,7 @@ export default function FilesPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
                 <h4 className="font-semibold mb-2 text-gray-900">File Requirements</h4>
                 <ul className="text-sm text-gray-600 space-y-1">
@@ -150,12 +160,21 @@ export default function FilesPage() {
                 </ul>
               </div>
               <div>
+                <h4 className="font-semibold mb-2 text-gray-900">SOP Management</h4>
+                <ul className="text-sm text-gray-600 space-y-1">
+                  <li>• Configure version numbers for proper tracking</li>
+                  <li>• Set appropriate categories and regions</li>
+                  <li>• Monitor expiry dates for compliance</li>
+                  <li>• Use bulk operations for efficient management</li>
+                </ul>
+              </div>
+              <div>
                 <h4 className="font-semibold mb-2 text-gray-900">Best Practices</h4>
                 <ul className="text-sm text-gray-600 space-y-1">
                   <li>• Use descriptive file names for better organization</li>
-                  <li>• Ensure text is readable and well-formatted</li>
-                  <li>• Upload related documents together for context</li>
-                  <li>• Delete outdated files to keep your knowledge base current</li>
+                  <li>• Set effective dates for SOP version control</li>
+                  <li>• Regular review of SOP status and expiry</li>
+                  <li>• Delete outdated SOPs to maintain accuracy</li>
                 </ul>
               </div>
             </div>

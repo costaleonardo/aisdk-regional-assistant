@@ -33,10 +33,10 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
       current: pathname === '/files'
     },
     // {
-    //   name: 'Knowledge Base',
-    //   href: '/knowledge-base',
+    //   name: 'Dashboard',
+    //   href: '/dashboard',
     //   icon: BarChart3,
-    //   current: pathname === '/knowledge-base'
+    //   current: pathname === '/dashboard'
     // }
   ];
 
@@ -53,7 +53,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
             <div className="flex items-center justify-between w-full">
               <Link href="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo.svg" alt="RAG Assistant Logo" className="h-8" />
+                <img src="/concentrix-logo.webp" alt="Concentrix Logo" className="h-8" />
               </Link>
               
               {/* Toggle Button when expanded */}
@@ -141,10 +141,10 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
           >
             <div className="text-caption font-regular text-slate-400 text-center">
               <p className="transition-opacity duration-300 ease-in-out" style={{ transitionDelay: '400ms' }}>
-                RAG Assistant
+                Concentrix Assistant
               </p>
               <p className="mt-1 text-caption font-regular transition-opacity duration-300 ease-in-out" style={{ transitionDelay: '450ms' }}>
-                AI-powered knowledge base
+                Global Website Knowledge Base
               </p>
             </div>
           </div>

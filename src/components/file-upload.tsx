@@ -2,9 +2,20 @@
 
 import { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { Upload, File, X, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import { Upload, File, X, CheckCircle, AlertCircle, Loader2, Settings } from 'lucide-react';
 import { Button } from './ui/button';
-import { Card, CardContent } from './ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Input } from './ui/input';
+import { Badge } from './ui/badge';
+
+interface SOPMetadata {
+  version: string;
+  category: string;
+  region: string[];
+  effective_date: string;
+  expiry_date?: string;
+  approval_status: 'approved' | 'draft' | 'review';
+}
 
 interface UploadedFile {
   id: string;
@@ -16,6 +27,8 @@ interface UploadedFile {
   progress: number;
   error?: string;
   file: File; // Keep reference to original file
+  isSOP?: boolean;
+  sopMetadata?: SOPMetadata;
 }
 
 interface FileUploadProps {
@@ -36,6 +49,31 @@ const ACCEPTED_FILE_TYPES = {
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const MAX_FILES = 5;
 
+// SOP categories and regions
+const SOP_CATEGORIES = [
+  'Account Management',
+  'Technical Support', 
+  'Customer Service',
+  'Billing & Payments',
+  'Product Support',
+  'Security Procedures',
+  'Escalation Procedures',
+  'Quality Assurance',
+  'Training Materials',
+  'Compliance',
+  'Other'
+];
+
+const SOP_REGIONS = [
+  'GLOBAL',
+  'US-WEST',
+  'US-EAST', 
+  'EMEA',
+  'APAC',
+  'LATAM',
+  'CANADA'
+];
+
 export default function FileUpload({ 
   onUploadComplete, 
   maxFiles = MAX_FILES, 
@@ -43,6 +81,61 @@ export default function FileUpload({
 }: FileUploadProps) {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [showSOPForm, setShowSOPForm] = useState(false);
+  const [bulkSOPMode, setBulkSOPMode] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState<Set<string>>(new Set());
+  
+  // SOP metadata form state
+  const [sopForm, setSOPForm] = useState<SOPMetadata>({
+    version: '',
+    category: '',
+    region: [],
+    effective_date: new Date().toISOString().split('T')[0],
+    expiry_date: '',
+    approval_status: 'approved'
+  });
+
+  // Helper functions for SOP operations
+  const resetSOPForm = () => {
+    setSOPForm({
+      version: '',
+      category: '',
+      region: [],
+      effective_date: new Date().toISOString().split('T')[0],
+      expiry_date: '',
+      approval_status: 'approved'
+    });
+  };
+
+  const toggleFileSelection = (fileId: string) => {
+    setSelectedFiles(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(fileId)) {
+        newSet.delete(fileId);
+      } else {
+        newSet.add(fileId);
+      }
+      return newSet;
+    });
+  };
+
+  const applySOPToBulk = () => {
+    if (selectedFiles.size === 0 || !sopForm.version || !sopForm.category) {
+      return;
+    }
+    
+    setUploadedFiles(prev => 
+      prev.map(file => 
+        selectedFiles.has(file.id) 
+          ? { ...file, isSOP: true, sopMetadata: { ...sopForm } }
+          : file
+      )
+    );
+    
+    setSelectedFiles(new Set());
+    setBulkSOPMode(false);
+    resetSOPForm();
+  };
 
   const onDrop = useCallback((acceptedFiles: File[], rejectedFiles: any[]) => {
     console.log('onDrop called - Accepted files:', acceptedFiles.length, 'Rejected files:', rejectedFiles.length);
@@ -122,6 +215,11 @@ export default function FileUpload({
         const formData = new FormData();
         // Use the original file from the file property
         formData.append('files', file.file);
+        
+        // Add SOP metadata if this is an SOP
+        if (file.isSOP && file.sopMetadata) {
+          formData.append('sopMetadata', JSON.stringify(file.sopMetadata));
+        }
 
         // Use fetch API instead of XMLHttpRequest for simplicity
         const response = await fetch('/api/upload', {
@@ -282,6 +380,185 @@ export default function FileUpload({
         </CardContent>
       </Card>
 
+      {/* SOP Configuration */}
+      {hasFiles && (
+        <Card variant="bordered">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Settings className="w-5 h-5" />
+                <CardTitle>SOP Configuration</CardTitle>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowSOPForm(!showSOPForm)}
+              >
+                {showSOPForm ? 'Hide' : 'Configure SOPs'}
+              </Button>
+            </div>
+          </CardHeader>
+          
+          {showSOPForm && (
+            <CardContent>
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Version */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Version *
+                    </label>
+                    <Input
+                      value={sopForm.version}
+                      onChange={(e) => setSOPForm(prev => ({ ...prev, version: e.target.value }))}
+                      placeholder="e.g., 1.0, 2.1, 3.0-draft"
+                    />
+                  </div>
+
+                  {/* Category */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Category *
+                    </label>
+                    <select
+                      value={sopForm.category}
+                      onChange={(e) => setSOPForm(prev => ({ ...prev, category: e.target.value }))}
+                      className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="">Select category</option>
+                      {SOP_CATEGORIES.map(cat => (
+                        <option key={cat} value={cat}>{cat}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Effective Date */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Effective Date *
+                    </label>
+                    <Input
+                      type="date"
+                      value={sopForm.effective_date}
+                      onChange={(e) => setSOPForm(prev => ({ ...prev, effective_date: e.target.value }))}
+                    />
+                  </div>
+
+                  {/* Expiry Date */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Expiry Date
+                    </label>
+                    <Input
+                      type="date"
+                      value={sopForm.expiry_date}
+                      onChange={(e) => setSOPForm(prev => ({ ...prev, expiry_date: e.target.value }))}
+                    />
+                  </div>
+                </div>
+
+                {/* Region Multi-Select */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Regions *
+                  </label>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    {SOP_REGIONS.map(region => (
+                      <label key={region} className="flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          checked={sopForm.region.includes(region)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSOPForm(prev => ({ 
+                                ...prev, 
+                                region: [...prev.region, region] 
+                              }));
+                            } else {
+                              setSOPForm(prev => ({ 
+                                ...prev, 
+                                region: prev.region.filter(r => r !== region) 
+                              }));
+                            }
+                          }}
+                          className="rounded border-gray-300"
+                        />
+                        <span className="text-sm">{region}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {sopForm.region.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {sopForm.region.map(region => (
+                        <Badge key={region} variant="secondary" size="sm">
+                          {region}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Approval Status */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Approval Status
+                  </label>
+                  <select
+                    value={sopForm.approval_status}
+                    onChange={(e) => setSOPForm(prev => ({ 
+                      ...prev, 
+                      approval_status: e.target.value as 'approved' | 'draft' | 'review' 
+                    }))}
+                    className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="approved">Approved</option>
+                    <option value="draft">Draft</option>
+                    <option value="review">Under Review</option>
+                  </select>
+                </div>
+
+                {/* Bulk Actions */}
+                <div className="flex items-center justify-between pt-4 border-t">
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setBulkSOPMode(!bulkSOPMode)}
+                    >
+                      {bulkSOPMode ? 'Cancel Bulk Mode' : 'Bulk Apply to Files'}
+                    </Button>
+                    {selectedFiles.size > 0 && (
+                      <span className="text-sm text-gray-600">
+                        {selectedFiles.size} file{selectedFiles.size !== 1 ? 's' : ''} selected
+                      </span>
+                    )}
+                  </div>
+                  
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={resetSOPForm}
+                    >
+                      Reset
+                    </Button>
+                    {bulkSOPMode && (
+                      <Button
+                        size="sm"
+                        onClick={applySOPToBulk}
+                        disabled={selectedFiles.size === 0 || !sopForm.version || !sopForm.category}
+                      >
+                        Apply to Selected
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          )}
+        </Card>
+      )}
+
       {/* File List */}
       {hasFiles && (
         <Card variant="bordered">
@@ -324,14 +601,34 @@ export default function FileUpload({
               {uploadedFiles.map((file) => (
                 <div
                   key={file.id}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                  className={`flex items-center justify-between p-3 bg-gray-50 rounded-lg ${
+                    selectedFiles.has(file.id) ? 'ring-2 ring-blue-500 bg-blue-50' : ''
+                  }`}
                 >
                   <div className="flex items-center gap-3 flex-1">
+                    {/* Bulk selection checkbox */}
+                    {bulkSOPMode && (
+                      <input
+                        type="checkbox"
+                        checked={selectedFiles.has(file.id)}
+                        onChange={() => toggleFileSelection(file.id)}
+                        className="rounded border-gray-300"
+                      />
+                    )}
+                    
                     {getFileIcon(file)}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">
-                        {file.name}
-                      </p>
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="text-sm font-medium text-gray-900 truncate">
+                          {file.name}
+                        </p>
+                        {file.isSOP && file.sopMetadata && (
+                          <Badge variant="sop" size="sm">
+                            SOP v{file.sopMetadata.version}
+                          </Badge>
+                        )}
+                      </div>
+                      
                       <div className="flex items-center gap-4 text-xs text-gray-500">
                         <span>{formatFileSize(file.size)}</span>
                         <span>{getReadableFileType(file)}</span>
@@ -342,6 +639,26 @@ export default function FileUpload({
                           <span className="text-red-600">{file.error}</span>
                         )}
                       </div>
+                      
+                      {/* SOP metadata display */}
+                      {file.isSOP && file.sopMetadata && (
+                        <div className="flex flex-wrap items-center gap-1 mt-1">
+                          <Badge variant="default" size="sm">
+                            {file.sopMetadata.category}
+                          </Badge>
+                          {file.sopMetadata.region.map(region => (
+                            <Badge key={region} variant="secondary" size="sm">
+                              {region}
+                            </Badge>
+                          ))}
+                          <Badge 
+                            variant={file.sopMetadata.approval_status === 'approved' ? 'success' : 'warning'} 
+                            size="sm"
+                          >
+                            {file.sopMetadata.approval_status}
+                          </Badge>
+                        </div>
+                      )}
                     </div>
                   </div>
                   

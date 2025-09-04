@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle, Hash } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { SOPCitation, EscalationStatus } from './ui/badge';
+import { QuickActions, RegionalIndicator } from './ui/quick-actions';
 
 interface ToolCall {
   id: string;
@@ -11,12 +13,28 @@ interface ToolCall {
   result?: any;
 }
 
+interface SOPReference {
+  version: string;
+  category?: string;
+  region?: string;
+  effectiveDate?: string;
+  documentId?: number;
+}
+
+interface EscalationData {
+  status: 'pending' | 'acknowledged' | 'in_progress' | 'resolved' | 'cancelled';
+  reason?: string;
+  timestamp?: string;
+}
+
 interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   createdAt: Date;
   toolCalls?: ToolCall[];
+  sopReferences?: SOPReference[];
+  escalationData?: EscalationData;
 }
 
 export default function ChatInterface() {
@@ -24,11 +42,62 @@ export default function ChatInterface() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [currentRegion] = useState('US-WEST'); // TODO: Get from config/env
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // Parse SOP references from AI response
+  const parseSopReferences = (content: string): SOPReference[] => {
+    const sopPattern = /SOP\s+v?(\d+(?:\.\d+)?)\s*(?:\(([^)]+)\))?\s*(?:\[([^\]]+)\])?/gi;
+    const references: SOPReference[] = [];
+    let match;
+
+    while ((match = sopPattern.exec(content)) !== null) {
+      references.push({
+        version: match[1],
+        category: match[2] || undefined,
+        region: match[3] || currentRegion,
+        effectiveDate: new Date().toISOString().split('T')[0], // Default to today
+      });
+    }
+
+    return references;
+  };
+
+  // Parse escalation data from AI response
+  const parseEscalationData = (content: string): EscalationData | undefined => {
+    if (content.toLowerCase().includes('escalat')) {
+      // Simple heuristic - look for escalation keywords
+      if (content.toLowerCase().includes('pending')) {
+        return { status: 'pending', reason: 'Issue requires web team attention', timestamp: new Date().toISOString() };
+      }
+    }
+    return undefined;
+  };
+
+  // Handle quick actions
+  const handleViewRelatedSOPs = (messageContent: string) => {
+    const searchQuery = 'Find related SOPs for: ' + messageContent.substring(0, 100);
+    handleSendMessage(searchQuery);
+  };
+
+  const handleRequestEscalation = (messageContent: string) => {
+    const escalationQuery = 'Please escalate this issue: ' + messageContent.substring(0, 200);
+    handleSendMessage(escalationQuery);
+  };
+
+  const handleCheckCompliance = (messageContent: string) => {
+    const complianceQuery = 'Check compliance for: ' + messageContent.substring(0, 100);
+    handleSendMessage(complianceQuery);
+  };
+
+  const handleViewDocument = (documentId: number) => {
+    // Navigate to document view or open modal
+    console.log('View document:', documentId);
   };
 
   useEffect(() => {
@@ -87,11 +156,20 @@ export default function ChatInterface() {
           const chunk = decoder.decode(value, { stream: true });
           buffer += chunk;
           
+          // Parse content for SOP references and escalation data
+          const sopReferences = parseSopReferences(buffer);
+          const escalationData = parseEscalationData(buffer);
+          
           // Update the AI message content with accumulated buffer
           setMessages(prev => 
             prev.map(msg => 
               msg.id === aiMessage.id 
-                ? { ...msg, content: buffer }
+                ? { 
+                    ...msg, 
+                    content: buffer, 
+                    sopReferences: sopReferences.length > 0 ? sopReferences : undefined,
+                    escalationData 
+                  }
                 : msg
             )
           );
@@ -122,15 +200,18 @@ export default function ChatInterface() {
                 <svg className="mx-auto h-16 w-16 text-white/70 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                 </svg>
-                <h2 className="font-montserrat font-semibold text-[48px] text-white mb-2">RAG Assistant</h2>
+                <h2 className="font-montserrat font-semibold text-[48px] text-white mb-2">Concentrix Website Assistant</h2>
                 <p className="font-montserrat text-body font-regular text-white/80">
-                  Welcome! I can help you search through your knowledge base and find information from your stored documents. 
-                  Ask me questions and I&apos;ll search through your content to provide detailed answers.
+                  Welcome! I&apos;m your Concentrix Global Website Assistant. I can help you navigate SOPs, 
+                  understand procedures, and provide step-by-step guidance for global website operations.
                 </p>
+                <div className="mt-6 mb-4">
+                  <RegionalIndicator region={currentRegion} />
+                </div>
                 <div className="mt-4 space-y-2 font-montserrat text-caption font-regular text-white/60">
-                  <p>&quot;What documents do you have available?&quot;</p>
-                  <p>&quot;Search for information about...&quot;</p>
-                  <p>&quot;Find documents related to a specific topic&quot;</p>
+                  <p>&quot;What SOPs are available for website deployment?&quot;</p>
+                  <p>&quot;How do I escalate a website technical issue?&quot;</p>
+                  <p>&quot;Show me the latest website compliance procedures&quot;</p>
                 </div>
               </div>
             </div>
@@ -154,7 +235,10 @@ export default function ChatInterface() {
                                 <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 4a1 1 0 011-1h12a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1V8zm2 2a1 1 0 000 2h8a1 1 0 100-2H5z" clipRule="evenodd" />
                               </svg>
                             </div>
-                            <span className="text-caption font-medium text-gray-800">RAG Assistant</span>
+                            <div className="flex items-center space-x-2">
+                              <span className="text-caption font-medium text-gray-800">Concentrix Website Assistant</span>
+                              <span className="text-xs text-gray-500 px-2 py-0.5 bg-gray-100 rounded">{currentRegion}</span>
+                            </div>
                           </div>
                         )}
                         
@@ -194,6 +278,34 @@ export default function ChatInterface() {
                           </div>
                         )}
                         
+                        {/* Display SOP Citations */}
+                        {message.sopReferences && message.sopReferences.length > 0 && (
+                          <div className="mb-4 space-y-2">
+                            {message.sopReferences.map((sopRef, index) => (
+                              <SOPCitation
+                                key={index}
+                                version={sopRef.version}
+                                category={sopRef.category}
+                                region={sopRef.region}
+                                effectiveDate={sopRef.effectiveDate}
+                                documentId={sopRef.documentId}
+                                onViewDocument={handleViewDocument}
+                              />
+                            ))}
+                          </div>
+                        )}
+                        
+                        {/* Display Escalation Status */}
+                        {message.escalationData && (
+                          <div className="mb-4">
+                            <EscalationStatus
+                              status={message.escalationData.status}
+                              reason={message.escalationData.reason}
+                              timestamp={message.escalationData.timestamp}
+                            />
+                          </div>
+                        )}
+                        
                         <div className="prose prose-sm max-w-none text-gray-900">
                           <ReactMarkdown
                             components={{
@@ -214,6 +326,16 @@ export default function ChatInterface() {
                             {message.content}
                           </ReactMarkdown>
                         </div>
+                        
+                        {/* Quick Action Buttons for Assistant Messages */}
+                        {message.role === 'assistant' && (
+                          <QuickActions
+                            onViewRelatedSOPs={() => handleViewRelatedSOPs(message.content)}
+                            onRequestEscalation={() => handleRequestEscalation(message.content)}
+                            onCheckCompliance={() => handleCheckCompliance(message.content)}
+                            disabled={isLoading}
+                          />
+                        )}
                       </div>
                     </div>
                   </div>

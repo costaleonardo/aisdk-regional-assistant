@@ -10,8 +10,8 @@ const montserrat = Montserrat({
 })
 
 export const metadata: Metadata = {
-  title: 'RAG Assistant - AI-Powered Knowledge Base',
-  description: 'AI-powered RAG chatbot with PostgreSQL vector storage for intelligent document search and retrieval',
+  title: 'Concentrix Website Assistant - Global Website Knowledge Base',
+  description: 'Concentrix Global Website Assistant with AI-powered search for SOPs, procedures, and website operations guidance',
 }
 
 export default function RootLayout({
