@@ -26,18 +26,18 @@
 ## Phase 2: Add SOP Management Features
 
 ### 2.1 Database Schema Updates
-- [ ] Create migration file: `002_add_sop_metadata.sql`
-- [ ] Add `sop_metadata` table with fields:
-  - [ ] `id` (primary key)
-  - [ ] `document_id` (foreign key)
-  - [ ] `version` (string)
-  - [ ] `category` (string)
-  - [ ] `region` (string)
-  - [ ] `effective_date` (timestamp)
-  - [ ] `expiry_date` (timestamp, nullable)
-- [ ] Add `sop_references` table for tracking citations
-- [ ] Add `escalations` table for escalation logging
-- [ ] Add `procedure_times` table for time estimates
+- [x] Create migration file: `002_add_sop_metadata.sql`
+- [x] Add `sop_metadata` table with fields:
+  - [x] `id` (primary key)
+  - [x] `document_id` (foreign key)
+  - [x] `version` (string)
+  - [x] `category` (string)
+  - [x] `region` (string)
+  - [x] `effective_date` (timestamp)
+  - [x] `expiry_date` (timestamp, nullable)
+- [x] Add `sop_references` table for tracking citations
+- [x] Add `escalations` table for escalation logging
+- [x] Add `procedure_times` table for time estimates
 - [ ] Run migration against database
 
 ### 2.2 Enhance Vector Store Functions
