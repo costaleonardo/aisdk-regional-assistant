@@ -41,13 +41,13 @@
 - [ ] Run migration against database
 
 ### 2.2 Enhance Vector Store Functions
-- [ ] Open `/src/lib/vector-store.ts`
-- [ ] Add `storeSOP` function with metadata support
-- [ ] Create `getSOP` function for retrieving specific SOPs
-- [ ] Implement `searchSOPs` with category/region filters
-- [ ] Add `getSOPByVersion` for version-specific retrieval
-- [ ] Create `getLatestSOPVersion` function
-- [ ] Add proper TypeScript interfaces for SOP types
+- [x] Open `/src/lib/vector-store.ts`
+- [x] Add `storeSOP` function with metadata support
+- [x] Create `getSOP` function for retrieving specific SOPs
+- [x] Implement `searchSOPs` with category/region filters
+- [x] Add `getSOPByVersion` for version-specific retrieval
+- [x] Create `getLatestSOPVersion` function
+- [x] Add proper TypeScript interfaces for SOP types
 
 ### 2.3 Create SOP-Specific Tools
 - [ ] Open `/src/app/api/chat/route.ts`
