@@ -184,19 +184,19 @@ export default function ChatInterface() {
   };
 
   return (
-    <div className="h-full flex flex-col" style={{ backgroundColor: '#003D5B' }}>
+    <div className="h-full flex flex-col bg-primary">
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto min-h-0">
         <div className="max-w-4xl mx-auto px-4 py-6">
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="mb-6 p-4 bg-red-50 border border-white/20 rounded-lg">
               <p className="text-sm text-red-800">Error: {error}</p>
             </div>
           )}
           
           {!messages || messages.length === 0 ? (
             <div className="flex items-center justify-center h-96">
-              <div className="text-center p-8" style={{ backgroundColor: '#003D5B' }}>
+              <div className="text-center p-8 bg-primary">
                 <svg className="mx-auto h-16 w-16 text-white/70 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                 </svg>
@@ -225,12 +225,12 @@ export default function ChatInterface() {
                         className={`px-6 py-4 rounded-2xl shadow-lg ${
                           message.role === 'user'
                             ? 'bg-white text-gray-900 ml-12'
-                            : 'bg-white text-gray-900 mr-12 border border-gray-200'
+                            : 'bg-white text-gray-900 mr-12 border border-white/20'
                         }`}
                       >
                         {message.role === 'assistant' && (
                           <div className="flex items-center mb-3">
-                            <div className="w-8 h-8 rounded-full flex items-center justify-center mr-3" style={{ backgroundColor: '#003D5B' }}>
+                            <div className="w-8 h-8 rounded-full flex items-center justify-center mr-3 bg-primary">
                               <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 4a1 1 0 011-1h12a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1V8zm2 2a1 1 0 000 2h8a1 1 0 100-2H5z" clipRule="evenodd" />
                               </svg>
@@ -246,10 +246,10 @@ export default function ChatInterface() {
                         {message.toolCalls && message.toolCalls.length > 0 && (
                           <div className="mb-4 space-y-3">
                             {message.toolCalls.map((toolCall) => (
-                              <div key={toolCall.id} className="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                              <div key={toolCall.id} className="p-3 bg-secondary-10 rounded-lg border-l-4 border-secondary-100">
                                 <div className="flex items-center mb-2">
-                                  <Hash className="w-4 h-4 mr-2 text-blue-600" />
-                                  <span className="text-caption font-medium text-blue-800">
+                                  <Hash className="w-4 h-4 mr-2 text-secondary-100" />
+                                  <span className="text-caption font-medium text-primary">
                                     Tool: {toolCall.name}
                                   </span>
                                   {toolCall.result && (
@@ -257,7 +257,7 @@ export default function ChatInterface() {
                                   )}
                                 </div>
                                 
-                                <div className="text-caption font-regular text-blue-700 mb-2">
+                                <div className="text-caption font-regular text-primary/80 mb-2">
                                   <pre className="whitespace-pre-wrap font-mono text-xs">
                                     {JSON.stringify(toolCall.args, null, 2)}
                                   </pre>
@@ -319,8 +319,8 @@ export default function ChatInterface() {
                               strong: ({ children }) => <strong className="font-semibold text-gray-900">{children}</strong>,
                               em: ({ children }) => <em className="italic text-gray-900">{children}</em>,
                               code: ({ children }) => <code className="bg-gray-100 text-gray-800 px-1 py-0.5 rounded text-sm font-mono">{children}</code>,
-                              blockquote: ({ children }) => <blockquote className="border-l-4 border-blue-500 pl-4 italic text-gray-700 mb-3">{children}</blockquote>,
-                              a: ({ href, children }) => <a href={href} className="text-blue-600 hover:text-blue-800 underline" target="_blank" rel="noopener noreferrer">{children}</a>
+                              blockquote: ({ children }) => <blockquote className="border-l-4 border-primary pl-4 italic text-gray-700 mb-3">{children}</blockquote>,
+                              a: ({ href, children }) => <a href={href} className="text-primary hover:text-primary-dark underline" target="_blank" rel="noopener noreferrer">{children}</a>
                             }}
                           >
                             {message.content}
@@ -347,17 +347,17 @@ export default function ChatInterface() {
           {isLoading && (
             <div className="mt-6">
               <div className="flex justify-start">
-                <div className="bg-white text-gray-900 mr-12 border border-gray-200 px-6 py-4 rounded-2xl shadow-lg">
+                <div className="bg-white text-gray-900 mr-12 border border-white/20 px-6 py-4 rounded-2xl shadow-lg">
                   <div className="flex items-center space-x-3">
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ backgroundColor: '#003D5B' }}>
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center bg-primary">
                       <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 4a1 1 0 011-1h12a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1V8zm2 2a1 1 0 000 2h8a1 1 0 100-2H5z" clipRule="evenodd" />
                       </svg>
                     </div>
                     <div className="flex space-x-1">
-                      <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
-                      <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
-                      <div className="w-2 h-2 bg-blue-400 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
+                      <div className="w-2 h-2 bg-secondary-100 rounded-full animate-pulse"></div>
+                      <div className="w-2 h-2 bg-secondary-100 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+                      <div className="w-2 h-2 bg-secondary-100 rounded-full animate-pulse" style={{ animationDelay: '0.4s' }}></div>
                     </div>
                     <span className="text-caption font-regular text-gray-700">Searching...</span>
                   </div>
@@ -371,7 +371,7 @@ export default function ChatInterface() {
       </div>
 
       {/* Input Area */}
-      <div className="border-t border-white/20 p-4" style={{ backgroundColor: '#003D5B' }}>
+      <div className="border-t border-white/20 p-4 bg-primary">
         <div className="max-w-4xl mx-auto">
           <form 
             onSubmit={(e) => {
@@ -388,7 +388,7 @@ export default function ChatInterface() {
                 value={input}
                 placeholder="Ask about your documents, search for information, or explore the knowledge base..."
                 onChange={(e) => setInput(e.target.value)}
-                className="w-full px-4 py-3 pr-12 text-body font-regular text-gray-900 bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-lg placeholder:text-gray-500"
+                className="w-full px-4 py-3 pr-12 text-body font-regular text-gray-900 bg-white border border-white/20 rounded-xl focus:ring-2 focus:ring-primary focus:border-primary outline-none shadow-lg placeholder:text-gray-500"
                 disabled={isLoading}
               />
               <button 

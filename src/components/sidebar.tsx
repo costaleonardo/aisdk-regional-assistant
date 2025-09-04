@@ -44,11 +44,11 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
     <>
       {/* Sidebar */}
       <div className={`
-        fixed top-0 left-0 z-40 h-full bg-[#003D5B] text-white transition-all duration-300 ease-in-out border-r border-white/20
+        fixed top-0 left-0 z-40 h-full bg-primary text-white transition-all duration-300 ease-in-out border-r border-white/20
         ${isOpen ? 'w-64' : 'w-16'}
       `}>
         {/* Header */}
-        <div className="flex items-center justify-center p-4 border-b border-slate-700">
+        <div className="flex items-center justify-center p-4 border-b border-white/20">
           {isOpen ? (
             <div className="flex items-center justify-between w-full">
               <Link href="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity">
@@ -59,20 +59,20 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
               {/* Toggle Button when expanded */}
               <button
                 onClick={onToggle}
-                className="p-1.5 rounded-lg hover:bg-slate-700 transition-colors"
+                className="p-1.5 rounded-lg hover:bg-primary-dark transition-colors"
                 title="Collapse sidebar"
               >
-                <PanelLeftClose className="w-4 h-4 text-slate-300" />
+                <PanelLeftClose className="w-4 h-4 text-white/70" />
               </button>
             </div>
           ) : (
             /* Toggle Button replaces logo when collapsed */
             <button
               onClick={onToggle}
-              className="p-2 rounded-lg hover:bg-slate-700 transition-colors"
+              className="p-2 rounded-lg hover:bg-primary-dark transition-colors"
               title="Expand sidebar"
             >
-              <PanelLeftOpen className="w-5 h-5 text-slate-300" />
+              <PanelLeftOpen className="w-5 h-5 text-white/70" />
             </button>
           )}
         </div>
@@ -100,8 +100,8 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
                     flex items-center rounded-lg transition-all duration-300 ease-in-out
                     ${isOpen ? 'space-x-3 px-3 py-2.5' : 'justify-center p-2.5'}
                     ${item.current 
-                      ? 'bg-slate-800 text-white' 
-                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                      ? 'bg-primary-dark text-white' 
+                      : 'text-white/70 hover:bg-primary-dark hover:text-white'
                     }
                   `}
                   title={!isOpen ? item.name : undefined}
@@ -134,12 +134,12 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
         {/* Bottom section */}
         {isOpen && (
           <div 
-            className="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-700 transition-all duration-300 ease-in-out"
+            className="absolute bottom-0 left-0 right-0 p-4 border-t border-white/20 transition-all duration-300 ease-in-out"
             style={{
               transitionDelay: '300ms'
             }}
           >
-            <div className="text-caption font-regular text-slate-400 text-center">
+            <div className="text-caption font-regular text-white/60 text-center">
               <p className="transition-opacity duration-300 ease-in-out" style={{ transitionDelay: '400ms' }}>
                 Concentrix Assistant
               </p>
