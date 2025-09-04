@@ -30,7 +30,7 @@ export function Badge({ className = '', variant = 'default', size = 'md', childr
     success: 'bg-green-100 text-green-800',
     warning: 'bg-yellow-100 text-yellow-800',
     error: 'bg-red-100 text-red-800',
-    sop: 'bg-blue-100 text-blue-800 border border-blue-200'
+    sop: 'bg-primary/10 text-primary border border-primary/20'
   };
   
   const sizeClasses = {
@@ -73,7 +73,7 @@ export function SOPCitation({
   };
 
   return (
-    <div className={`inline-flex items-center space-x-2 p-2 bg-blue-50 rounded-lg border border-blue-200 ${className}`}>
+    <div className={`inline-flex items-center space-x-2 p-2 bg-primary/5 rounded-lg border border-primary/20 ${className}`}>
       <Badge variant="sop" size="sm">
         SOP v{version}
       </Badge>
@@ -90,7 +90,7 @@ export function SOPCitation({
         </Badge>
       )}
       
-      <div className="flex flex-col text-xs text-blue-700">
+      <div className="flex flex-col text-xs text-primary">
         {effectiveDate && (
           <span>
             Effective: {formatDate(effectiveDate, 'MMM dd, yyyy')}
@@ -100,7 +100,7 @@ export function SOPCitation({
         {documentId && onViewDocument && (
           <button
             onClick={handleViewDocument}
-            className="text-blue-600 hover:text-blue-800 underline text-left mt-1"
+            className="text-primary hover:text-primary-dark underline text-left mt-1"
           >
             View Full Document →
           </button>

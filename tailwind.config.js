@@ -27,35 +27,58 @@ module.exports = {
         'bold': '700',
       },
       colors: {
-        // Primary Colors
+        // Primary Colors - Jade Green Palette
         'white': '#FFFFFF',
-        'unifying-blue': '#003D5B',
+        'primary': {
+          DEFAULT: '#007380',
+          dark: '#005A66',
+          light: '#009AAD',
+          lighter: '#4DB8C7',
+        },
+        
+        // Secondary Colors - Complementary Teal/Aqua
+        'secondary': {
+          100: '#20B2AA',
+          80: '#4DC4BD',
+          60: '#7AD5D0',
+          40: '#A6E7E3',
+          20: '#D3F8F6',
+          10: '#E9FCFB',
+        },
+        
+        // Accent Colors - Warm Complements
+        'coral': {
+          DEFAULT: '#FF6B5A',
+          light: '#FFB5AD',
+        },
+        'amber': {
+          DEFAULT: '#F59E0B',
+          light: '#FDE68A',
+        },
+        'sage': {
+          DEFAULT: '#8FBC8F',
+          light: '#C7E9C7',
+        },
+        
+        // Enhanced Gray Scale
+        'gray': {
+          50: '#FAFAFA',
+          100: '#F5F5F5',
+          200: '#E5E5E5',
+          300: '#D4D4D4',
+          400: '#A3A3A3',
+          500: '#737373',
+          600: '#525252',
+          700: '#404040',
+          800: '#262626',
+          900: '#171717',
+        },
+        
+        // Legacy Support
+        'unifying-blue': '#007380',
         'jade-green': '#007380',
-        
-        // Secondary Colors - Seafoam Teal variants
-        'seafoam': {
-          100: '#25E2CC', // Base Seafoam Teal
-          80: '#51EBD6',   // 80%
-          60: '#7CEEE0',   // 60%
-          40: '#A8F3EB',   // 40%
-          20: '#D3F9F5',   // 20%
-          10: '#E9FCFA',   // 10%
-        },
-        
-        // Accent Colors
-        'tangerine': {
-          100: '#FF8400', // Tangerine Orange
-          20: '#FFE6CC',  // 20%
-        },
-        'sunshine': {
-          100: '#FBCA18', // Sunshine Yellow
-          20: '#FEF4D1',  // 20%
-        },
-        'raspberry': '#CC3262', // Raspberry Pink
-        
-        // Text Colors
-        'light-gray': '#F2F2F2',
-        'text-gray': '#2A2B2C',
+        'light-gray': '#F5F5F5',
+        'text-gray': '#262626',
       }
     },
   },
